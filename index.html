@@ -1488,12 +1488,12 @@
               <tr><td><code>billing.total_cost_cny</code></td><td>number</td><td>LLM 调用成本合计（元）</td></tr>
               <tr><td><code>billing.calls</code></td><td>array</td><td>每次 LLM 调用明细：<code>provider</code>（渠道 ID，取值见 <a href="#llm-providers">LLM 调用方式 · ③ 渠道总览</a>，如 deepseek/glm/apiyi/jikexin/megaby/linguanya/liantong/sta1n/barael/xingwangai/snapi/snapi0125/xiaosheng；<code>deepseek</code> / <code>glm</code> 渠道的调用 2026-10-20 起记为 <code>xiaosheng</code>，触发官方保底时仍记 <code>deepseek</code> / <code>glm</code>）、<code>model</code>、<code>input_tokens</code>、<code>output_tokens</code>、<code>cache_read_tokens</code>、<code>cache_write_tokens</code>、<code>cost_cny</code>、<code>tier</code>（计价分档：按量模型为输入长度分档；按次模型固定为 <code>per_call</code>）、<code>pricing_status</code>、<code>episode_no</code>（分镜组类模块按集归属，见下）</td></tr>
               <tr><td><code>billing.pricing_status</code></td><td>string</td><td><code>ok</code>=全部计价成功；<code>partial</code>=存在未录入单价表的渠道×模型（对应 call 的 <code>cost_cny</code> 为 <code>null</code>）；<code>no_llm_calls</code>=未发生 LLM 调用（此时不附 <code>billing</code> 字段）</td></tr>
-              <tr><td><code>billing.as_of</code></td><td>string</td><td>单价表基准日期（以服务端返回值为准，当前为 <code>2026-11-13</code>）</td></tr>
+              <tr><td><code>billing.as_of</code></td><td>string</td><td>单价表基准日期（以服务端返回值为准，当前为 <code>2026-11-25</code>）</td></tr>
             </tbody>
           </table>
         </div>
         <ul>
-          <li>单价按 <strong>渠道×模型</strong> 键控（同一模型在不同渠道价格不同），当前已录入 41 条：API易（gpt-5.6-sol 动态分档 ≤272K / &gt;272K，USD 计价；gemini-3.8-flash）、即刻API 3 条、MegaAI 3 条、灵感鸭 3 条、联通 3 条、DeepSeek 2 条、GLM 2 条（官方价，保留作回滚）、小生 4 条（deepseek-v4-pro / deepseek-v4-flash / glm-5.3 / glm-5.3-flash，官方价 × 0.08）、STA1N 9 条（主力 gemini-4-hydrogen 1 条 + gemini-3.8-flash 1 条 + 旧模型 7 条，含按次 4 条）、barael 3 条（gemini-3.8-flash / gemini-4-argon / gemini-4-hydrogen）、星网AI 5 条（gemini-3.8-flash 为渠道价；GPT-6 / DeepSeek 四款按厂商官方标准价 USD 登记）、SNAPI 2 条（gpt-6.1-sol 按 0.08x / 0.125x 双倍率分别登记，CNY 计价；0.125x 为计费归属通道 snapi0125）；各渠道具体单价见服务端计价表。</li>
+          <li>单价按 <strong>渠道×模型</strong> 键控（同一模型在不同渠道价格不同），当前已录入 43 条：API易（gpt-5.6-sol 动态分档 ≤272K / &gt;272K，USD 计价；gemini-3.8-flash）、即刻API 3 条、MegaAI 3 条、灵感鸭 3 条、联通 3 条、DeepSeek 2 条、GLM 2 条（官方价，保留作回滚）、小生 4 条（deepseek-v4-pro / deepseek-v4-flash / glm-5.3 / glm-5.3-flash，官方价 × 0.08）、STA1N 11 条（现行 [ASP] 池主力 gemini-4-hydrogen / gemini-3.8-flash 2 条 + 历史裸名 2 条 + 旧模型 7 条，含按次 4 条）、barael 3 条（gemini-3.8-flash / gemini-4-argon / gemini-4-hydrogen）、星网AI 5 条（gemini-3.8-flash 为渠道价；GPT-6 / DeepSeek 四款按厂商官方标准价 USD 登记）、SNAPI 2 条（gpt-6.1-sol 按 0.08x / 0.125x 双倍率分别登记，CNY 计价；0.125x 为计费归属通道 snapi0125）；各渠道具体单价见服务端计价表。</li>
           <li><strong>按次计费模型</strong>（如 STA1N 的 <code>[次]…</code> 系列）：每次成功调用固定计 <code>单价 × 渠道倍率</code>，与 token 数无关，对应 call 的 <code>tier=per_call</code>；token 字段仍如实返回，仅供参考。</li>
           <li>未录入单价表的模型（如豆包、千问）<code>cost_cny</code> 为 <code>null</code>，不参与合计（<code>pricing_status=partial</code>）。</li>
           <li><strong>同步接口</strong>：<code>data.billing</code> 为本次请求全部 LLM 调用的汇总（含任务内并发执行的部分）。</li>
@@ -1800,8 +1800,8 @@
           <table>
             <thead><tr><th>值</th><th>计费</th><th>单价</th></tr></thead>
             <tbody>
-              <tr><td><code>gemini-4-hydrogen</code></td><td>按量</td><td>输入 ¥0.6 / 输出 ¥3.0 / 缓存读 ¥0.3 每百万 tokens（<strong>渠道默认且推荐模型</strong>；可挂 <code>-low</code> / <code>-medium</code> / <code>-high</code> 后缀选思考档，无后缀默认 high；档位条目同价）</td></tr>
-              <tr><td><code>gemini-3.8-flash</code></td><td>按量</td><td>输入 ¥0.3 / 输出 ¥1.5 / 缓存读 ¥0.03 每百万 tokens（思考档位固定 high）</td></tr>
+              <tr><td><code>gemini-4-hydrogen</code></td><td>按量</td><td>输入 ¥0.75 / 输出 ¥3.75 / 缓存读 ¥0.375 每百万 tokens（<strong>渠道默认且推荐模型</strong>，上游实际走 <code>[ASP]</code> 池；可挂 <code>-low</code> / <code>-medium</code> / <code>-high</code> 后缀选思考档，无后缀默认 high；档位条目同价）</td></tr>
+              <tr><td><code>gemini-3.8-flash</code></td><td>按量</td><td>输入 ¥0.375 / 输出 ¥1.875 / 缓存读 ¥0.0375 每百万 tokens（上游实际走 <code>[ASP]</code> 池，思考档位固定 high）</td></tr>
             </tbody>
           </table>
         </div>
